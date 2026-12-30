@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="#FFF3F5F9"
+            android:textSize="23sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="按下设备侧边实体键，屏幕对应边缘出现黑色凹陷"
+            android:textColor="#FF9BA4B4"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/a11y_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="无障碍（音量上 / 音量下）"
+                    android:textColor="#FFF3F5F9"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/a11y_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="未开启"
+                    android:textColor="#FF9BA4B4"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/open_a11y"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="恢复 / 开启无障碍（自动）" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="电源键（Shizuku）"
+                    android:textColor="#FFF3F5F9"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/shizuku_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="未启动"
+                    android:textColor="#FF9BA4B4"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Android 不向应用派发电源键；通过 Shizuku 读取 /dev/input 原始按键实现。"
+                android:textColor="#FF8B94A5"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/grant_shizuku"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="授权 Shizuku" />
+
+            <Switch
+                android:id="@+id/power_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="开启电源键凹陷"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <Switch
+                android:id="@+id/power_left"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="电源键画在左侧"
+                android:textColor="#FF9BA4B4"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="效果预览与自定义"
+                android:textColor="#FFF3F5F9"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/key_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/key_up"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="音量上"
+                    android:textColor="#FFF3F5F9"
+                    android:textSize="13sp" />
+
+                <RadioButton
+                    android:id="@+id/key_down"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="音量下"
+                    android:textColor="#FFF3F5F9"
+                    android:textSize="13sp" />
+
+                <RadioButton
+                    android:id="@+id/key_power"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="电源键"
+                    android:textColor="#FFF3F5F9"
+                    android:textSize="13sp" />
+            </RadioGroup>
+
+            <Switch
+                android:id="@+id/full_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="全屏实时预览（贴真实屏幕边缘）"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="打开后凹陷常驻在整个屏幕上，拖动下方三项直接对齐实体键；调好后关闭。"
+                android:textColor="#FF8B94A5"
+                android:textSize="12sp" />
+
+            <Switch
+                android:id="@+id/left_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="凹陷画在左侧"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/pos_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="按键位置 24.7%"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/pos_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="900"
+                android:progress="197" />
+
+            <TextView
+                android:id="@+id/height_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="凹陷长度 15dp"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/height_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="55"
+                android:progress="15" />
+
+            <TextView
+                android:id="@+id/depth_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="凹陷深度 100%"
+                android:textColor="#FFF3F5F9"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/depth_seek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="170"
+                android:progress="70" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="开启无障碍后按音量键即可看到凹陷；长按持续凹陷，松手回弹。电源键需先在 Shizuku 中授权并启动 Shizuku。"
+            android:textColor="#FF7C8596"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center"
+            android:text="Make by Nocturncat"
+            android:textColor="#FF8B94A5"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

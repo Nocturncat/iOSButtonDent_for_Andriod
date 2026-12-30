@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">侧键凹陷</string>
+    <string name="a11y_label">侧键凹陷</string>
+    <string name="a11y_desc">观察侧边实体按键并在屏幕对应边缘绘制黑色凹陷动画，不拦截任何按键。</string>
+</resources>
