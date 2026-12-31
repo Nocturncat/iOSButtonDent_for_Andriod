@@ -63,6 +63,10 @@ class DentView @JvmOverloads constructor(
     var solidBlack: Boolean = false
         set(value) { field = value; invalidate() }
 
+    /** Display rotation last applied by [DentLayer]; checked on every draw so a
+     *  missed configuration change can never leave the dent on the old edge. */
+    var appliedRotation: Int = -1
+
     /** 0 = flat, 1 = pressed; slight overshoot allowed for the spring press. */
     var amount: Float = 0f
         set(value) { field = value.coerceIn(0f, 1.1f); invalidate() }
@@ -88,6 +92,12 @@ class DentView @JvmOverloads constructor(
         super.onDraw(canvas)
         val k = amount
         if (k <= 0.002f || width <= 0 || height <= 0) return
+
+        // Self-correct if the display rotated without a configuration callback.
+        if (appliedRotation >= 0 && appliedRotation != Settings.rotation(context)) {
+            DentLayer.onRotationChanged(context)
+            return
+        }
 
         val d = if (pixelDensity > 0f) pixelDensity else resources.displayMetrics.density
         val w = (14.0f * d).toInt().coerceAtLeast(16)

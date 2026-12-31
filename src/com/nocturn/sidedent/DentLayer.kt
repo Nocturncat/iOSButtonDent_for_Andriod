@@ -5,8 +5,12 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.Display
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Gravity
@@ -64,19 +68,14 @@ object DentLayer {
     private var realW = 0
     private var realH = 0
     private var realDensity = 1f
+    private var displayListener: DisplayManager.DisplayListener? = null
 
     fun attach(svc: AccessibilityService, ctx: Context) {
         if (container != null) return
         // In onServiceConnected the service Context can still report density=1.0;
         // query the real display metrics so the overlay and dent have true physical size.
-        val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val real = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealMetrics(real)
-        val d = real.density.coerceAtLeast(1f)
-        realW = real.widthPixels
-        realH = real.heightPixels
-        realDensity = d
+        refreshMetrics(ctx)
+        val d = realDensity
 
         val root = if (Settings.isWatch(svc)) RoundFrame(svc) else FrameLayout(svc)
         root.setBackgroundColor(0)
@@ -105,8 +104,38 @@ object DentLayer {
         service = svc
         appCtx = svc.applicationContext
         showOverlay()
+        registerDisplayListener(ctx)
         Log.d(TAG, "overlay attached, slots=${slots.size} density=$d rotation=${rotation(ctx)}")
         if (previewOn) setPreview(ctx, previewKeyCode, true)
+    }
+
+    /** DisplayManager fires on rotation even when a service misses config changes. */
+    private fun registerDisplayListener(ctx: Context) {
+        val dm = ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) {}
+            override fun onDisplayRemoved(displayId: Int) {}
+            override fun onDisplayChanged(displayId: Int) {
+                if (displayId == Display.DEFAULT_DISPLAY) onRotationChanged(ctx)
+            }
+        }
+        displayListener = listener
+        try {
+            dm.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+        } catch (t: Throwable) {
+            Log.w(TAG, "display listener failed", t)
+        }
+    }
+
+    private fun refreshMetrics(ctx: Context) {
+        val c = service ?: ctx
+        val wm = c.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+        val real = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(real)
+        realW = real.widthPixels
+        realH = real.heightPixels
+        realDensity = real.density.coerceAtLeast(1f)
     }
 
     private fun hideOverlay() {
@@ -133,6 +162,11 @@ object DentLayer {
     fun detach() {
         slots.values.forEach { it.animator.cancel() }
         slots.clear()
+        displayListener?.let { l ->
+            val dm = appCtx?.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+            try { dm?.unregisterDisplayListener(l) } catch (_: Throwable) {}
+        }
+        displayListener = null
         hideOverlay()
         container = null
         params = null
@@ -141,15 +175,19 @@ object DentLayer {
     }
 
     private fun rotation(ctx: Context): Int = try {
+        val c = service ?: ctx
         @Suppress("DEPRECATION")
-        (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
+        (c.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
     } catch (_: Throwable) { 0 }
 
     /** Resolve physical key edges/positions into current display coordinates. */
     private fun applyGeometry(ctx: Context) {
+        refreshMetrics(ctx)
         val rot = rotation(ctx)
         for ((code, slot) in slots) {
             val v = slot.view
+            v.pixelDensity = realDensity
+            v.appliedRotation = rot
             val physicalEdge = Settings.edgeFor(ctx, code)
             val physicalPos = Settings.posFor(ctx, code, code == 116)
             v.edge = Settings.mapEdge(physicalEdge, rot)

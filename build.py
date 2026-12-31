@@ -241,6 +241,11 @@ def render_manifest(spec):
     xml = (ROOT / "AndroidManifest.xml").read_text(encoding="utf-8")
     pkg = spec["pkg"]
     xml = xml.replace('package="com.nocturn.sidedent"', f'package="{pkg}"')
+    # Component classes stay in the shared code package; qualify them explicitly
+    # because ".KeyWatchService" would otherwise resolve under the new applicationId.
+    for comp in (".HomeActivity", ".KeyWatchService", ".BootReceiver"):
+        xml = xml.replace(f'android:name="{comp}"',
+                          f'android:name="com.nocturn.sidedent.{comp[1:]}"')
     xml = xml.replace('android:label="@string/app_name"', f'android:label="{spec["label"]}"')
     xml = xml.replace('android:label="@string/a11y_label"', f'android:label="{spec["label"]}"')
     xml = xml.replace("com.nocturn.sidedent.ACTION_WAKE", f"{pkg}.ACTION_WAKE")
